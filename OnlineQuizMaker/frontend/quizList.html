@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Available Quizzes</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="navbar">
+    <a href="index.html">Home</a>
+    <a href="quizList.html">Quizzes</a>
+    <a href="createQuiz.html">Create Quiz</a>
+</div>
+
+<h2>Available Quizzes</h2>
+
+<div id="quizContainer"></div>
+
+<script>
+
+async function loadQuizzes(){
+
+    const response = await fetch(
+        "http://localhost:5001/api/quiz"
+    );
+
+    const quizzes = await response.json();
+
+    let html = "";
+
+    quizzes.forEach(quiz => {
+
+    html += `
+        <div class="quiz-card">
+
+            <h3>${quiz.title}</h3>
+
+            <p>${quiz.description}</p>
+
+            <button onclick="takeQuiz(${quiz.id})">
+                Take Quiz
+            </button>
+
+        </div>
+    `;
+});
+
+    document.getElementById(
+        "quizContainer"
+    ).innerHTML = html;
+}
+
+function takeQuiz(id){
+
+    console.log("Quiz ID:", id);
+
+    localStorage.setItem("quizId", id);
+
+    window.location = "takeQuiz.html";
+}
+
+loadQuizzes();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Result</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="navbar">
+    <a href="index.html">Home</a>
+    <a href="quizList.html">Quizzes</a>
+    <a href="createQuiz.html">Create Quiz</a>
+</div>
+
+<div class="result-container">
+
+    <div class="result-card">
+
+        <div class="emoji">🎉</div>
+
+        <h1>Quiz Completed!</h1>
+
+        <p>You have successfully completed the quiz.</p>
+
+        <div class="score-box">
+            <span>Your Score</span>
+            <h2 id="score"></h2>
+        </div>
+
+        <a href="quizList.html">
+            <button>Take Another Quiz</button>
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+document.getElementById("score").innerText =
+localStorage.getItem("score");
+</script>
+
+</body>
+</html>

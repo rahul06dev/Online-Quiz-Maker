@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="navbar">
+    <a href="index.html">Home</a>
+    <a href="quizList.html">Quizzes</a>
+    <a href="createQuiz.html">Create Quiz</a>
+</div>
+
+<div class="container">
+
+    <h2>Register</h2>
+
+    <input id="name" placeholder="Name">
+
+    <input id="email" placeholder="Email">
+
+    <input id="password"
+           type="password"
+           placeholder="Password">
+
+    <button onclick="register()">
+        Register
+    </button>
+
+</div>
+
+<script>
+
+async function register(){
+
+    const response = await fetch(
+        "http://localhost:5001/api/auth/register",
+        {
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({
+                name:document.getElementById("name").value,
+                email:document.getElementById("email").value,
+                password:document.getElementById("password").value
+            })
+        }
+    );
+
+    const data = await response.json();
+
+    alert(data.message);
+
+}
+
+</script>
+
+</body>
+</html>

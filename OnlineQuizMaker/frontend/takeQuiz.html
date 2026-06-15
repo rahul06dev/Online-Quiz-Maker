@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Take Quiz</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="navbar">
+    <a href="index.html">Home</a>
+    <a href="quizList.html">Quizzes</a>
+    <a href="createQuiz.html">Create Quiz</a>
+</div>
+
+<div class="container">
+
+    <h1 id="quizTitle"></h1>
+
+    <div id="questions"></div>
+
+    <button onclick="submitQuiz()">
+        Submit Quiz
+    </button>
+</div>
+
+
+<script>
+
+async function loadQuiz(){
+
+    const quizId = localStorage.getItem("quizId");
+
+    const response = await fetch(
+        `http://localhost:5001/api/quiz/${quizId}`
+    );
+
+    const data = await response.json();
+
+    console.log(data);
+
+    document.getElementById("quizTitle")
+        .innerText = data.quiz.title;
+
+    let html = "";
+
+    data.questions.forEach(question => {
+
+        html += `
+            <div>
+                <h3>${question.question_text}</h3>
+        `;
+
+        question.options.forEach(option => {
+
+            html += `
+                <div class="option">
+                <label>
+                <input
+                type="radio"
+                name="question_${question.id}"
+                value="${option.id}"
+                >
+                ${option.option_text}
+                </label>
+                </div>
+            `;
+        });
+
+        html += "</div><hr>";
+    });
+
+    document.getElementById("questions")
+        .innerHTML = html;
+
+    
+}
+
+async function submitQuiz(){
+
+    const quizId = localStorage.getItem("quizId");
+
+    const questionId = document.querySelector(
+    'input[type="radio"]'
+).name;
+
+const selectedOption = document.querySelector(
+    `input[name="${questionId}"]:checked`
+);
+
+    if(!selectedOption){
+        alert("Please select an answer");
+        return;
+    }
+
+    const response = await fetch(
+        "http://localhost:5001/api/quiz/submit",
+        {
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({
+                user_id:1,
+                quiz_id:quizId,
+                answers:[
+                    {
+                        question_id:1,
+                        option_id:Number(selectedOption.value)
+                    }
+                ]
+            })
+        }
+    );
+
+    const data = await response.json();
+
+    localStorage.setItem(
+    "score",
+    data.score + " / 1"
+);
+
+    window.location =
+    "result.html";
+}
+
+loadQuiz();
+
+
+</script>
+
+</body>
+</html>

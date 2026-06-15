@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Quiz</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="navbar">
+    <a href="index.html">Home</a>
+    <a href="quizList.html">Quizzes</a>
+    <a href="createQuiz.html">Create Quiz</a>
+</div>
+<div class="container">
+
+    <h2>Create Quiz</h2>
+
+    <input id="title" placeholder="Quiz Title">
+
+    <input id="description" placeholder="Description">
+
+    <input id="question" placeholder="Question">
+
+    <input id="option1" placeholder="Option 1">
+
+    <input id="option2" placeholder="Option 2">
+
+    <input id="option3" placeholder="Option 3">
+
+    <input id="option4" placeholder="Option 4">
+
+    <input id="correctOption"
+           placeholder="Correct Option (1-4)">
+
+    <button onclick="createFullQuiz()">
+        Create Quiz
+    </button>
+
+</div>
+<script>
+
+async function createFullQuiz(){
+
+    try{
+
+        // Create Quiz
+
+        const quizResponse = await fetch(
+            "http://localhost:5001/api/quiz/create",
+            {
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify({
+                    title:document.getElementById("title").value,
+                    description:document.getElementById("description").value,
+                    creator_id:1
+                })
+            }
+        );
+
+        const quizData =
+        await quizResponse.json();
+
+        const quizId =
+        quizData.quiz.id;
+
+        // Add Question
+
+        const questionResponse =
+        await fetch(
+            "http://localhost:5001/api/quiz/add-question",
+            {
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify({
+                    quiz_id:quizId,
+                    question_text:
+                    document.getElementById("question").value
+                })
+            }
+        );
+
+        const questionData =
+        await questionResponse.json();
+
+        const questionId =
+        questionData.question.id;
+
+        const options = [
+            document.getElementById("option1").value,
+            document.getElementById("option2").value,
+            document.getElementById("option3").value,
+            document.getElementById("option4").value
+        ];
+
+        const correct =
+        Number(
+            document.getElementById("correctOption").value
+        );
+
+        // Add Options
+
+        for(let i=0;i<4;i++){
+
+            await fetch(
+                "http://localhost:5001/api/quiz/add-option",
+                {
+                    method:"POST",
+                    headers:{
+                        "Content-Type":"application/json"
+                    },
+                    body:JSON.stringify({
+                        question_id:questionId,
+                        option_text:options[i],
+                        is_correct:(i+1)===correct
+                    })
+                }
+            );
+        }
+
+        alert("Quiz Created Successfully");
+
+    }
+    catch(err){
+
+        console.error(err);
+
+        alert("Error Creating Quiz");
+    }
+}
+
+</script>
+
+</body>
+</html>
